@@ -936,7 +936,7 @@ function clusterSnapshot(me) {
     runtime: { version: MOCK_VERSION, server_time: now(), host_started_at: HOST_STARTED_AT, backend: 'mock', verify_runs_total: 128, verify_runs_passed: 121, verify_pass_rate_pct: 94.5, total_compile_seconds: 4321, total_active_minutes: 5120 },
     tokens: { self_reported_input: 1840000, self_reported_output: 604000, self_reported_exploration: 124000, self_reported_total: 2568000 },
     leaderboards: {
-      members: memberRows,
+      members: publicView ? [] : memberRows,
       verifiers: workers,
       models,
       harnesses,

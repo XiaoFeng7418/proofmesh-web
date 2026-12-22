@@ -25,15 +25,18 @@ interface RankedMember extends CreditMember {
 }
 
 export function LeaderboardTab({ snapshot }: { snapshot: LiveSnapshot | null }) {
-  const { client, authEpoch, bootstrap } = useSession();
+  const { client, authEpoch, bootstrap, bootstrapReady, canOpenWorkbench } = useSession();
+  const canReadBoard = bootstrapReady && canOpenWorkbench;
   const githubUnbound = githubBindingState(bootstrap) === 'unbound';
 
   const leaderboardQuery = useQuery<Leaderboard>({
-    key: `monitor-leaderboard:${authEpoch}`,
+    key: canReadBoard ? `monitor-leaderboard:${authEpoch}` : null,
     fetcher: (signal) => reads.leaderboard(client, signal),
   });
 
-  const unauthorized = leaderboardQuery.error instanceof ApiError && leaderboardQuery.error.unauthorized;
+  const unauthorized =
+    (bootstrapReady && !canReadBoard) ||
+    (leaderboardQuery.error instanceof ApiError && leaderboardQuery.error.unauthorized);
 
   const tokens = useMemo(() => {
     const snap = snapshot?.tokens;
@@ -371,7 +374,7 @@ export function LeaderboardTab({ snapshot }: { snapshot: LiveSnapshot | null }) 
               label="贡献者排行榜"
               searchable
               searchPlaceholder="搜索成员…"
-              loading={leaderboardQuery.loading && !leaderboardQuery.data}
+              loading={!bootstrapReady || (leaderboardQuery.loading && !leaderboardQuery.data)}
               pageSize={10}
               empty="暂无成员排行数据"
             />
